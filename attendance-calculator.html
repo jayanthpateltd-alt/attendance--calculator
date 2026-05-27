@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #222222;
+      --accent-green: #00ff88;
+      --accent-yellow: #ffd166;
+      --accent-red: #ff4d6d;
+      --text: #f0f0f0;
+      --muted: #666;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      animation: slideDown 0.6s ease both;
+    }
+
+    .label-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 12vw, 5.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    h1 span { color: var(--accent-green); }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-top: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .field label {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    .field input::-webkit-outer-spin-button,
+    .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .field input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(0,255,136,0.08);
+    }
+
+    .field input::placeholder { color: #333; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 0 1.5rem;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent-green);
+      color: #000;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      border: none;
+      border-radius: 3px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .btn:hover {
+      background: #00e87a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,255,136,0.2);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .result {
+      margin-top: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      display: none;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .result.show { display: block; }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .percentage-display {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      line-height: 1;
+      transition: color 0.4s;
+    }
+
+    .progress-wrap {
+      height: 6px;
+      background: #1a1a1a;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: 2px;
+      border: 1px solid currentColor;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.5s ease infinite;
+    }
+
+    .classes-missed {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .state-green  { color: var(--accent-green); }
+    .state-yellow { color: var(--accent-yellow); }
+    .state-red    { color: var(--accent-red); }
+
+    .needed-box {
+      padding: 0.75rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      display: none;
+    }
+
+    .needed-box.show { display: block; }
+    .needed-box strong { color: var(--accent-yellow); }
+
+    .error-msg {
+      display: none;
+      margin-top: 0.75rem;
+      font-size: 0.68rem;
+      color: var(--accent-red);
+      letter-spacing: 0.08em;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid rgba(255,77,109,0.3);
+      border-radius: 3px;
+      background: rgba(255,77,109,0.05);
+    }
+
+    .error-msg.show { display: block; }
+
+    .tip-row {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+
+    .tip {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.85rem 1rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tip strong {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    @media (max-width: 420px) {
+      .input-grid { grid-template-columns: 1fr; }
+      .tip-row    { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="label-tag">// Student Tool</div>
+    <h1>ATTEND<span>ANCE</span><br>CALC</h1>
+    <p class="subtitle">Track your presence &mdash; stay on target</p>
+  </header>
+
+  <div class="card">
+    <div class="input-grid">
+      <div class="field">
+        <label>Total Classes</label>
+        <input type="number" id="total" placeholder="60" min="1" max="9999" />
+      </div>
+      <div class="field">
+        <label>Classes Attended</label>
+        <input type="number" id="attended" placeholder="45" min="0" max="9999" />
+      </div>
+    </div>
+
+    <div class="error-msg" id="error"></div>
+
+    <hr class="divider" />
+    <button class="btn" onclick="calculate()">CALCULATE</button>
+
+    <div class="result" id="result">
+      <div class="result-top">
+        <div>
+          <div class="result-label">Attendance</div>
+          <div class="percentage-display" id="pct-display">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="status-badge" id="status-badge">
+            <span class="dot"></span>
+            <span id="status-text">—</span>
+          </div>
+          <div class="classes-missed" id="missed-info" style="margin-top:0.5rem"></div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="status-row">
+        <span id="status-detail" style="font-size:0.68rem;letter-spacing:0.06em;color:var(--muted)"></span>
+        <span id="pct-fraction" style="font-size:0.65rem;letter-spacing:0.08em;color:#444"></span>
+      </div>
+      <div class="needed-box" id="needed-box"></div>
+    </div>
+  </div>
+
+  <div class="tip-row">
+    <div class="tip">
+      <strong>Eligible</strong>
+      Above 85% — excellent attendance, fully in the clear.
+    </div>
+    <div class="tip">
+      <strong>Warning</strong>
+      75–84% — acceptable but aim higher to stay safe.
+    </div>
+    <div class="tip">
+      <strong>Critical</strong>
+      Below 75% — exam eligibility may be at risk.
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  ['total','attended'].forEach(id =>
+    $(id).addEventListener('keydown', e => e.key === 'Enter' && calculate())
+  );
+
+  function calculate() {
+    const totalVal    = $('total').value.trim();
+    const attendedVal = $('attended').value.trim();
+    const errorEl     = $('error');
+    const resultEl    = $('result');
+
+    errorEl.className  = 'error-msg';
+    resultEl.className = 'result';
+
+    const total    = parseInt(totalVal);
+    const attended = parseInt(attendedVal);
+
+    if (!totalVal || !attendedVal)  return showError('Please fill in both fields.');
+    if (isNaN(total) || isNaN(attended)) return showError('Please enter valid numbers.');
+    if (total < 1)      return showError('Total classes must be at least 1.');
+    if (attended < 0)   return showError('Attended classes cannot be negative.');
+    if (attended > total) return showError('Attended classes cannot exceed total classes.');
+
+    const pct    = (attended / total) * 100;
+    const missed = total - attended;
+
+    let stateClass, statusText, detail, neededText = '';
+
+    if (pct >= 85) {
+      stateClass = 'state-green';
+      statusText = 'Eligible';
+      detail     = 'Excellent attendance — you are fully eligible.';
+      const canMiss = Math.floor(total * 0.15) - missed;
+      if (canMiss > 0)
+        neededText = `You can afford to miss <strong>${canMiss}</strong> more class${canMiss !== 1 ? 'es' : ''} and stay above 85%.`;
+    } else if (pct >= 75) {
+      stateClass = 'state-yellow';
+      statusText = 'Warning';
+      detail     = 'Attendance is acceptable but push higher to stay safe.';
+      const needed = Math.ceil(0.85 * total) - attended;
+      if (needed > 0)
+        neededText = `You need to attend <strong>${needed}</strong> more class${needed !== 1 ? 'es' : ''} to reach 85%.`;
+    } else {
+      stateClass = 'state-red';
+      statusText = 'Critical';
+      detail     = 'Attendance critically low — exam eligibility may be at risk.';
+      const needed = Math.ceil(0.75 * total) - attended;
+      if (needed > 0)
+        neededText = `You need to attend <strong>${needed}</strong> more class${needed !== 1 ? 'es' : ''} to reach 75%.`;
+    }
+
+    $('pct-display').textContent   = pct.toFixed(1) + '%';
+    $('pct-display').className     = `percentage-display ${stateClass}`;
+    $('status-badge').className    = `status-badge ${stateClass}`;
+    $('status-text').textContent   = statusText;
+    $('missed-info').textContent   = `${missed} class${missed !== 1 ? 'es' : ''} missed`;
+    $('status-detail').textContent = detail;
+    $('pct-fraction').textContent  = `${attended} / ${total}`;
+
+    const bar = $('progress-bar');
+    bar.style.background = pct >= 85
+      ? 'var(--accent-green)'
+      : pct >= 75
+      ? 'var(--accent-yellow)'
+      : 'var(--accent-red)';
+
+    const neededBox = $('needed-box');
+    if (neededText) {
+      neededBox.innerHTML = neededText;
+      neededBox.className = 'needed-box show';
+    } else {
+      neededBox.className = 'needed-box';
+    }
+
+    resultEl.className = 'result show';
+    setTimeout(() => { bar.style.width = Math.min(pct, 100) + '%'; }, 50);
+  }
+
+  function showError(msg) {
+    const el = $('error');
+    el.textContent = '⚠ ' + msg;
+    el.className   = 'error-msg show';
+  }
+</script>
+</body>
+</html>
